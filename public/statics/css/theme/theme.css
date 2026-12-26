@@ -1,0 +1,23 @@
+/* ============================================================
+   WiseAdmin 主题系统 · 聚合入口
+   ------------------------------------------------------------
+   本文件保留旧路径的兼容性：仍按 /statics/css/theme/theme.css
+   引用的模板（extend/plugin/view/base.html、extend/wise/view/base.html、
+   以及第三方插件自带的 base 模板）会通过下面这组 @import 拿到完整主题。
+
+   后台主模板 app/admin/view/public/base.html 已改为直接 <link> 各文件，
+   刻意绕开 @import 的串行下载（@import 链属于渲染阻塞依赖）。
+
+   分工（P0 主题包化，拆自原单文件）：
+     tokens.css             令牌层：三层变量体系 + 明暗 + 侧栏 + 结构/材质契约
+     palettes/{scheme}.css  配色包：品牌色 + 画布色调
+     ui.css                 主题切换过渡 + 切换器 UI
+
+   @import 必须位于所有规则之前；导入顺序即层叠顺序：令牌 → 配色 → 材质 → UI。
+   ============================================================ */
+@import url("./tokens.css");
+@import url("./palettes/blue.css");
+@import url("./palettes/green.css");
+@import url("./palettes/red.css");
+@import url("./palettes/purple.css");
+@import url("./ui.css");

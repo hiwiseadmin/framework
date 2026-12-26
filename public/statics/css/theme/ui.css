@@ -1,0 +1,150 @@
+/**
+ * WiseAdmin 主题系统 · 主题切换器 UI
+ *
+ * 与令牌层分离：本文件只有「切换动作本身」的样式 ——
+ *   1. .ws-theme-transition（切换瞬间的颜色过渡，wise-theme.js 挂 220ms）
+ *   2. .ws-theme-modes / .ws-theme-schemes / .ws-theme-sidebars（主题设置页）
+ * 不参与配色/材质计算，任何主题都不需要覆盖它。
+ */
+
+/* ============================================================
+   主题切换过渡
+   ------------------------------------------------------------
+   仅在切换瞬间由 wise-theme.js 挂到 <html> 上（220ms 后自动移除），
+   避免常驻 transition 拖慢页面交互。只过渡颜色，不动布局属性。
+   ============================================================ */
+.ws-theme-transition,
+.ws-theme-transition *,
+.ws-theme-transition *::before,
+.ws-theme-transition *::after {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        fill 0.2s ease,
+        stroke 0.2s ease,
+        box-shadow 0.2s ease !important;
+    transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ws-theme-transition,
+    .ws-theme-transition *,
+    .ws-theme-transition *::before,
+    .ws-theme-transition *::after {
+        transition: none !important;
+    }
+}
+
+/* ============================================================
+   主题切换器 UI
+   ============================================================ */
+
+.ws-theme-modes {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0.5rem;
+    background-color: var(--ws-bg-active);
+}
+
+.ws-theme-modes .btn {
+    width: 5rem;
+    border: 0;
+    background: transparent;
+    color: var(--ws-fg-muted);
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    line-height: 1.2;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ws-theme-modes .btn:hover {
+    color: var(--ws-fg-default);
+    background-color: var(--ws-bg-hover);
+}
+
+.ws-theme-modes .btn.active {
+    background-color: var(--ws-bg-surface);
+    color: var(--ws-fg-default);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    font-weight: 500;
+}
+
+.ws-theme-modes .btn:focus-visible,
+.ws-theme-schemes .ws-scheme-swatch:focus-visible,
+.ws-theme-sidebars .btn:focus-visible {
+    outline: 2px solid var(--ws-brand);
+    outline-offset: 2px;
+}
+
+.ws-theme-schemes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ws-theme-schemes .ws-scheme-swatch {
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    /* 用 box-shadow / border 做选中反馈，不用 transform —— 避免布局跳动 */
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-theme-schemes .ws-scheme-swatch:hover {
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.35);
+}
+
+.ws-theme-schemes .ws-scheme-swatch.active {
+    border-color: var(--ws-bg-surface);
+    box-shadow: 0 0 0 2px currentColor;
+}
+
+.ws-theme-schemes .ws-scheme-swatch .ws-scheme-check {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.ws-theme-schemes .ws-scheme-swatch.active .ws-scheme-check {
+    opacity: 1;
+}
+
+/* 色块基色：取明暗两态的中位值，保证在两种模式下都可辨识 */
+.ws-scheme-swatch[data-ws-scheme="blue"] {
+    color: #3b8ce8;
+    background-color: #1a6fd4;
+}
+
+.ws-scheme-swatch[data-ws-scheme="green"] {
+    color: #3aac7e;
+    background-color: #12805c;
+}
+
+.ws-scheme-swatch[data-ws-scheme="red"] {
+    color: #dd5665;
+    background-color: #c2334d;
+}
+
+.ws-scheme-swatch[data-ws-scheme="purple"] {
+    color: #9267de;
+    background-color: #6f42c1;
+}
+
+.ws-theme-sidebars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}

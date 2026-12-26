@@ -1,0 +1,630 @@
+/* ============================================================
+   WiseAdmin Install - 安装向导样式
+   独立于后台内核（安装阶段尚无后台静态资源构建产物）
+   ============================================================ */
+:root {
+    --primary-color: #4f46e5;
+    --primary-dark: #4338ca;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --dark: #1e293b;
+    --text-color: #1f2937;
+    --muted-color: #64748b;
+    --border-color: #e5e7eb;
+    --panel-bg: #f8fafc;
+}
+
+body.install-body,
+body {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.16), transparent 45%),
+        linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #fdf4ff 100%);
+    min-height: 100vh;
+    color: var(--text-color);
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.install-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.install-container {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+    max-width: 1040px;
+    width: 100%;
+}
+
+/* ---------- Header ---------- */
+.install-header {
+    background: linear-gradient(120deg, #4f46e5 0%, #6d28d9 100%);
+    color: #fff;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.install-header h1 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.install-header .version {
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    white-space: nowrap;
+}
+
+/* ---------- Progress & steps ---------- */
+.install-progress {
+    height: 5px;
+    background: #e5e7eb;
+}
+
+.install-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    transition: width 0.35s ease;
+}
+
+.install-steps {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 24px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid #eef2f7;
+    overflow-x: auto;
+}
+
+.step-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px;
+    color: #94a3b8;
+}
+
+.step-number {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.step-name {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.step-item.completed .step-number {
+    background: var(--success-color);
+    border-color: var(--success-color);
+    color: #fff;
+}
+
+.step-item.completed .step-name {
+    color: #059669;
+}
+
+.step-item.active .step-number {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+}
+
+.step-item.active .step-name {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+/* ---------- Content & footer ---------- */
+.install-content {
+    padding: 32px;
+    min-height: 400px;
+}
+
+.install-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.install-content .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.install-footer {
+    padding: 18px 32px;
+    background: var(--panel-bg);
+    border-top: 1px solid #eef2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.install-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 32px 16px;
+    background: var(--panel-bg);
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.install-meta a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.install-meta a:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    cursor: pointer;
+}
+
+.btn-install {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(90deg, #4f46e5, #6d28d9);
+    border: none;
+    padding: 10px 28px;
+    font-weight: 500;
+    min-width: 120px;
+    color: #fff;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-install:hover,
+.btn-install:focus {
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+    transform: translateY(-1px);
+}
+
+.btn-install:focus-visible,
+.btn-outline-primary:focus-visible,
+.btn-outline-secondary:focus-visible,
+.btn-outline-success:focus-visible,
+.btn-outline-danger:focus-visible,
+.btn-danger:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.35);
+    outline-offset: 2px;
+}
+
+.btn-install:disabled,
+.btn-install.is-disabled,
+.btn-install.is-loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---------- Forms ---------- */
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.45rem;
+    color: #334155;
+}
+
+.form-control {
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.input-group > .form-control:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.input-group > .btn:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+/* ---------- Password strength ---------- */
+.password-strength {
+    height: 6px;
+    background: var(--border-color);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--primary-color);
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.strength-weak   { background: var(--danger-color); }
+.strength-fair   { background: var(--warning-color); }
+.strength-good   { background: var(--primary-color); }
+.strength-strong { background: var(--success-color); }
+
+/* ---------- Alerts ---------- */
+.alert-custom {
+    border: none;
+    border-left: 4px solid;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.alert-custom.alert-success {
+    border-left-color: var(--success-color);
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #065f46;
+}
+
+.alert-custom.alert-danger {
+    border-left-color: var(--danger-color);
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #991b1b;
+}
+
+.alert-custom.alert-warning {
+    border-left-color: var(--warning-color);
+    background-color: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+
+.alert-custom.alert-info {
+    border-left-color: var(--primary-color);
+    background-color: rgba(79, 70, 229, 0.08);
+    color: #3730a3;
+}
+
+/* ---------- Environment check ---------- */
+.status-success,
+.status-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status-success { color: #059669; }
+.status-danger  { color: #dc2626; }
+
+.requirements-table td:first-child {
+    color: #475569;
+}
+
+/* ---------- License ---------- */
+.license-content {
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--panel-bg);
+    border-radius: 10px;
+}
+
+.license-content pre {
+    margin: 0;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #475569;
+}
+
+/* ---------- Installation process ---------- */
+.install-process {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.install-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--muted-color);
+    font-size: 14px;
+}
+
+.install-step-list {
+    background: var(--panel-bg);
+    border: 1px solid #eef2f7;
+    border-radius: 12px;
+    padding: 4px 18px;
+}
+
+.process-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.process-step:last-child {
+    border-bottom: none;
+}
+
+.process-step .step-icon {
+    width: 24px;
+    text-align: center;
+    font-size: 1.05rem;
+    color: #94a3b8;
+}
+
+.process-step .step-text {
+    flex: 1;
+    font-weight: 500;
+    color: #475569;
+}
+
+.process-step .step-status {
+    font-size: 0.85rem;
+    color: var(--muted-color);
+}
+
+.process-step .loading-spinner {
+    width: 14px;
+    height: 14px;
+    border-width: 2px;
+    margin-right: 0;
+}
+
+.process-step.step-active .step-icon,
+.process-step.step-active .step-text {
+    color: var(--primary-dark);
+}
+
+.process-step.step-active .step-status::after {
+    content: '进行中';
+    color: var(--primary-color);
+}
+
+.process-step.step-success .step-icon,
+.process-step.step-success .step-text {
+    color: #059669;
+}
+
+.process-step.step-success .step-status::after {
+    content: '完成';
+    color: #059669;
+}
+
+.process-step.step-error .step-icon,
+.process-step.step-error .step-text {
+    color: #dc2626;
+}
+
+.process-step.step-error .step-status::after {
+    content: '失败';
+    color: #dc2626;
+}
+
+/* ---------- Loading spinner ---------- */
+.loading-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid #e5e7eb;
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    vertical-align: -3px;
+    margin-right: 8px;
+}
+
+.btn-install .loading-spinner {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    margin-right: 0;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ---------- Complete page ---------- */
+.install-success {
+    text-align: center;
+    padding: 28px 12px 12px;
+}
+
+.success-icon {
+    font-size: 64px;
+    line-height: 1;
+    color: var(--success-color);
+    margin-bottom: 16px;
+    animation: bounce-in 0.8s ease;
+}
+
+@keyframes bounce-in {
+    0%, 20%, 60%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-14px); }
+    80% { transform: translateY(-6px); }
+}
+
+.login-info {
+    background: var(--panel-bg);
+    border: 1px solid #eef2f7;
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 24px 0;
+    text-align: left;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e9eef5;
+    font-size: 14px;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* ---------- Reinstall page ---------- */
+.reinstall-icon {
+    font-size: 56px;
+    line-height: 1;
+    color: var(--danger-color);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .install-wrapper {
+        padding: 12px;
+    }
+
+    .install-container {
+        border-radius: 14px;
+    }
+
+    .install-header {
+        padding: 20px;
+    }
+
+    .install-header h1 {
+        font-size: 1.2rem;
+    }
+
+    .install-steps {
+        justify-content: flex-start;
+        padding: 12px 16px;
+    }
+
+    .step-item {
+        flex: 0 0 auto;
+    }
+
+    .install-content {
+        padding: 20px;
+        min-height: 0;
+    }
+
+    .install-footer {
+        padding: 16px 20px;
+    }
+
+    .install-meta {
+        padding: 0 20px 14px;
+    }
+
+    .info-item {
+        flex-wrap: wrap;
+    }
+
+    .login-info {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---------- Layer 提示弹层（安装向导统一错误/提示风格） ---------- */
+.ws-layer.install-layer-alert {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 80px);
+}
+
+.ws-layer.install-layer-alert .ws-layer-body {
+    max-height: 60vh;
+    overflow-y: auto;
+    word-break: break-word;
+}
+
+.install-layer-alert-content {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+@media print {
+    .install-wrapper {
+        background: none !important;
+    }
+
+    .install-container {
+        box-shadow: none !important;
+        border: 1px solid #ddd;
+    }
+
+    .btn,
+    .install-footer,
+    .install-meta {
+        display: none !important;
+    }
+}

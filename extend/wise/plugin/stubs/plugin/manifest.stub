@@ -1,0 +1,48 @@
+{
+    "name": "{$name}",
+    "title": "{$name}",
+    "version": "{$version}",
+    "description": "{$description}",
+    "author": "{$author}",
+    "develop": true,
+    "service_provider": "plugin\\{$name}\\BootServiceProvider",
+    "dependencies": {},
+    "compatible_with": ["^{$framework_major}.0"],
+    "icon": {
+        "type": "bi",
+        "value": "bi bi-plug"
+    },
+    "menus": [
+        {
+            "name": "{$name}",
+            "icon": "bi bi-plug",
+            "path": "/plugin/{$name}/index",
+            "type": "menu",
+            "sort": 0,
+            "status": 1,
+            "children": []
+        }
+    ],
+    "permissions": [],
+    "config": [
+        {
+            "groups": [
+                {
+                    "items": {
+                        "enable": {
+                            "type": "radio",
+                            "title": "启用插件",
+                            "value": "1",
+                            "options": {
+                                "1": "启用",
+                                "0": "禁用"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "slots": {},
+    "vendor": {}
+}

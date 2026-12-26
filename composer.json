@@ -1,0 +1,133 @@
+{
+    "name": "wiseadmin/framework",
+    "description": "基于ThinkPHP 8 开发的后台框架，一条命令把现有数据表变成增删改查后台；CRUD + RBAC2 + 可加装 AI Agent，Apache-2.0",
+    "type": "project",
+    "keywords": [
+        "wiseadmin",
+        "thinkphp",
+        "admin",
+        "backend",
+        "crud",
+        "rbac",
+        "framework"
+    ],
+    "homepage": "https://www.wiseadmin.top/",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "wiseadmin",
+            "email": "wiseadmin@126.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/hiwiseadmin/framework/issues",
+        "source": "https://github.com/hiwiseadmin/framework",
+        "docs": "https://docs.wiseadmin.top/"
+    },
+    "require": {
+        "php": ">=8.1.0",
+        "topthink/framework": "^8.0",
+        "topthink/think-orm": "^3.0",
+        "topthink/think-filesystem": "^3.0",
+        "topthink/think-captcha": "^3.0",
+        "topthink/think-view": "^2.0",
+        "topthink/think-migration": "^3.0",
+        "topthink/think-multi-app": "^1.0",
+        "topthink/think-queue": "^3.0",
+        "wiseadmin/wise-support": "1.0.*",
+        "wiseadmin/wise-auth": "1.0.*",
+        "wiseadmin/wise-operation-log": "1.0.*",
+        "wiseadmin/wise-config": "1.0.*",
+        "wiseadmin/wise-attachment": "1.0.*",
+        "wiseadmin/wise-api": "1.0.*",
+        "wiseadmin/wise-jwt": "1.0.*",
+        "wiseadmin/wise-notification": "1.0.*",
+        "wiseadmin/wise-health-check": "1.0.*",
+        "wiseadmin/wise-crontab": "1.0.*",
+        "wiseadmin/wise-oauth": "1.0.*",
+        "wiseadmin/wise-webhook": "1.0.*",
+        "wiseadmin/wise-workflow": "1.0.*",
+        "wiseadmin/wise-backup": "1.0.*",
+        "wiseadmin/wise-form-schema": "1.0.*",
+        "wiseadmin/wise-url": "1.0.*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "10.5.62",
+        "mockery/mockery": "^1.6"
+    },
+    "suggest": {
+        "topthink/think-swoole": "可选运行时：Swoole 常驻模式（HTTP / WebSocket 高性能场景）。框架与 wise-* 包代码已按 FPM / Swoole 双环境兼容编写，但正式上线不将 Swoole 作为必要依赖；需要常驻模式时再安装并确保已装 ext-swoole 扩展。",
+        "zoujingli/ip2region": "可选：登录日志 IP 归属地查询（xdb 约 11MB）。不安装时归属地记为「未知」，不影响登录；需要时执行 composer require \"zoujingli/ip2region:^3.0\"",
+        "topthink/think-trace": "可选调试增强：ThinkPHP trace 调试面板（config/trace.php 已就位，调试模式开启后生效）。常规使用无需安装；需要时执行 composer require --dev \"topthink/think-trace:^1.0\"",
+        "phpstan/phpstan": "可选开发期工具：静态分析（PHPStan 2.x，仅框架仓库开发期使用，composer analyse 依赖它）。常规安装不携带；需要时执行 composer require --dev \"phpstan/phpstan:^2.0\""
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app"
+        },
+        "psr-0": {
+            "": "extend/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "pre-package-uninstall": [
+            "wise\\composer\\PackageHook::onPackagePreUninstall"
+        ],
+        "post-package-uninstall": [
+            "wise\\composer\\PackageHook::onPackageUninstall"
+        ],
+        "post-autoload-dump": [
+            "@php think service:discover",
+            "@php think plugin:migrate:register",
+            "@php think vendor:publish",
+            "@php think wise:vendor:publish",
+            "@php think menu:sync --prune-orphans --silent",
+            "@php think wise:package:cleanup --reconcile --apply --silent"
+        ],
+        "test": [
+            "@test:packages"
+        ],
+        "test:packages": [
+            "@php ../scripts/run-package-tests.php"
+        ],
+        "analyse": [
+            "@php build/check-phpstan.php ../phpstan.neon",
+            "@php vendor/bin/phpstan analyse -c ../phpstan.neon --autoload-file=vendor/autoload.php --memory-limit=1G --no-progress"
+        ],
+        "analyse:plugins": [
+            "@php build/check-phpstan.php ../phpstan-plugins.neon",
+            "@php vendor/bin/phpstan analyse -c ../phpstan-plugins.neon --autoload-file=vendor/autoload.php --memory-limit=1G --no-progress"
+        ],
+        "verify": [
+            "npm run verify:all"
+        ],
+        "ci": [
+            "@test",
+            "@analyse",
+            "@verify"
+        ]
+    },
+    "archive": {
+        "exclude": [
+            "/tests",
+            "/docs",
+            "/.github",
+            "/phpunit.xml",
+            "/.gitattributes",
+            "/.gitignore",
+            "/*.md",
+            "!/README.md",
+            "/qa/"
+        ]
+    }
+}

@@ -1,0 +1,5 @@
+# 宿主私有命令目录（不随框架发包）
+#
+# 本目录存放仓库维护者/官网专用命令（如官网更新日志的 changelog:init / changelog:import），
+# src/.gitattributes 已排除本目录下所有 .php（仅保留本文件占位），
+# release.php::buildMainTree() 同样只保留本文件。

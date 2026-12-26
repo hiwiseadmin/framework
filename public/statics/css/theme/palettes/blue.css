@@ -1,0 +1,49 @@
+/* ============================================================
+   配色包 · blue（维度二：品牌配色，默认配色）
+   ------------------------------------------------------------
+   暗色用高亮度品牌色（深底上够醒目）；
+   亮色用加深版本（白底上对比度 ≥ 4.5:1），且白字压在其上仍达 AA。
+
+   ★ 配色包契约（新增配色必须遵守，也是后续主题中心的“配色包”格式）：
+     1. 只允许覆盖 --ws-brand* / --ws-on-brand / --ws-bg-* / --ws-border-*，
+        不写任何布局或组件规则（那些归 tokens.css 与材质包）。
+     2. dark / light 两块必须成对提供；画布色调可只覆盖 light。
+     3. --ws-brand-rgb 必须与 --ws-brand 同步：Bootstrap 工具类用的是
+        rgba(var(--bs-primary-rgb))，三元组不同步会导致按钮/徽标颜色错位。
+     4. 新增配色要同步四处白名单：
+        ThemeService::SCHEMES、wise-theme.js 的 SCHEMES、
+        theme_bootstrap_script() 的 SCHEMES、index.html 的色块按钮。
+   ============================================================ */
+
+/* —— 蓝 —— */
+[data-color-scheme="blue"][data-bs-theme="dark"] {
+    --ws-brand: #64b4ff;
+    --ws-brand-rgb: 100, 180, 255;
+    --ws-brand-hover: #85c5ff;
+    --ws-brand-active: #a6d6ff;
+    --ws-on-brand: #0b1a2e;
+    --ws-brand-bg-subtle: rgba(100, 180, 255, 0.14);
+    --ws-brand-border-subtle: rgba(100, 180, 255, 0.35);
+    --ws-brand-text-emphasis: #a6d6ff;
+}
+
+[data-color-scheme="blue"][data-bs-theme="light"] {
+    --ws-brand: #0b5ed7;
+    --ws-brand-rgb: 11, 94, 215;
+    --ws-brand-hover: #0a53be;
+    --ws-brand-active: #094293;
+    --ws-on-brand: #ffffff;
+    --ws-brand-bg-subtle: rgba(11, 94, 215, 0.08);
+    --ws-brand-border-subtle: rgba(11, 94, 215, 0.28);
+    --ws-brand-text-emphasis: #084298;
+}
+
+/* 蓝色系的画布色调（与中性的暗色默认值一致，此处仅覆盖亮色） */
+[data-color-scheme="blue"][data-bs-theme="light"] {
+    --ws-bg-canvas: #f5f8fc;
+    --ws-bg-canvas-rgb: 245, 248, 252;
+    --ws-bg-hover: #e9eff7;
+    --ws-bg-active: #dfe7f1;
+    --ws-border-default: #d5dfe9;
+    --ws-border-strong: #b9c6d6;
+}

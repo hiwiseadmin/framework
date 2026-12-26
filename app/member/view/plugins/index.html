@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的插件 - {$site_name}</title>
+<style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #1f2328; }
+    .topbar { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .topbar strong { font-size: 15px; }
+    .topbar a { color: #1860d8; text-decoration: none; }
+    .topbar .muted { margin-left: auto; color: #6b7280; }
+    .page { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .muted { color: #6b7280; }
+    .empty { margin: 20px 0 0; color: #6b7280; }
+    .list { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid #e5e7eb; }
+    .list li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e5e7eb; }
+    .list .main { min-width: 0; }
+    .list strong { display: block; font-size: 15px; }
+    .list code { font-size: 12px; color: #6b7280; }
+    .list .meta { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6b7280; }
+    .list .meta a { color: #1860d8; text-decoration: none; }
+    @media (max-width: 520px) {
+        .list li { flex-wrap: wrap; }
+        .list .meta { margin-left: 0; width: 100%; }
+    }
+    @media (prefers-color-scheme: dark) {
+        body { background: #0f1115; color: #e6e8eb; }
+        .topbar, .panel { background: #161a20; border-color: #262c36; }
+        .list, .list li { border-color: #262c36; }
+        .topbar a, .list .meta a { color: #8ab4ff; }
+        .muted, .list code, .list .meta { color: #9aa4b2; }
+    }
+</style>
+</head>
+<body>
+<header class="topbar">
+    <strong>{$site_name}</strong>
+    <a href="{$web_base}/center">会员中心</a>
+    <span class="muted">{$member.nickname|default='会员'}</span>
+</header>
+
+<main class="page">
+    <div class="panel">
+        <h1>我的插件</h1>
+        <p class="muted">这里只列出已授权的插件；安装、下载与续期请回插件档案页。</p>
+
+        {if empty($items)}
+        <p class="empty">暂无已授权的插件。去 <a href="/market">插件市场</a> 看看。</p>
+        {else /}
+        <ul class="list">
+            {volist name="items" id="item"}
+            <li>
+                <div class="main">
+                    <strong>{$item.name}</strong>
+                    <code>{$item.ident}</code>
+                </div>
+                <div class="meta">
+                    <span>{$item.expires_text}</span>
+                    <a href="{$item.detail_url}">查看档案</a>
+                </div>
+            </li>
+            {/volist}
+        </ul>
+        {/if}
+    </div>
+</main>
+</body>
+</html>
