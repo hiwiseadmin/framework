@@ -1,0 +1,388 @@
+{extend name="public/base" /}
+
+{block name="title"}主题设置{/block}
+
+{block name="css"}
+<style>
+.theme-page {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.theme-appearance-card .theme-control-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+.theme-appearance-card .ws-theme-sidebars {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.theme-appearance-card .ws-theme-sidebars .btn {
+    width: auto;
+    flex: 0 0 auto;
+}
+
+.theme-section {
+    margin-top: 1.5rem;
+}
+
+.theme-section-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.theme-section-head h5 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.theme-section-head p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+.theme-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+}
+
+.theme-pack-card {
+    overflow: hidden;
+    height: 100%;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theme-pack-card:hover {
+    border-color: var(--bs-primary-border-subtle);
+    box-shadow: var(--bs-box-shadow-sm);
+}
+
+.theme-pack-card.is-current {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 1px var(--bs-primary) inset, var(--bs-box-shadow-sm);
+}
+
+.theme-pack-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bs-tertiary-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.theme-pack-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.theme-pack-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    background:
+        radial-gradient(60% 70% at 20% 10%, rgba(var(--bs-primary-rgb), 0.18), transparent 70%),
+        var(--bs-tertiary-bg);
+}
+
+.theme-pack-fallback[hidden] {
+    display: none;
+}
+
+.theme-pack-fallback i {
+    font-size: 1.75rem;
+    opacity: 0.7;
+}
+
+.theme-pack-current {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+    box-shadow: var(--bs-box-shadow-sm);
+}
+
+/* 悬停/聚焦时显示的预览图层：标签、元信息、应用按钮 */
+.theme-pack-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    color: #fff;
+    background: linear-gradient(
+        to top,
+        rgba(12, 16, 24, 0.92) 0%,
+        rgba(12, 16, 24, 0.72) 48%,
+        rgba(12, 16, 24, 0.12) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.theme-pack-card:hover .theme-pack-overlay,
+.theme-pack-card:focus-within .theme-pack-overlay {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.theme-pack-overlay-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.theme-pack-overlay-tags .badge {
+    font-weight: 500;
+    background-color: rgba(12, 16, 24, 0.55);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.theme-pack-overlay-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transform: translateY(0.35rem);
+    transition: transform 0.18s ease;
+}
+
+.theme-pack-card:hover .theme-pack-overlay-foot,
+.theme-pack-card:focus-within .theme-pack-overlay-foot {
+    transform: none;
+}
+
+.theme-pack-meta {
+    font-size: 0.7rem;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: var(--bs-font-monospace, monospace);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.theme-pack-overlay .btn {
+    width: 100%;
+}
+
+.theme-pack-card .card-body {
+    padding: 0.625rem 0.75rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.theme-pack-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+}
+
+.theme-pack-desc {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--bs-secondary-color);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 触屏等无悬停设备：直接显示图层，避免按钮无法触达 */
+@media (hover: none), (pointer: coarse) {
+    .theme-pack-overlay {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .theme-pack-overlay-foot {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-pack-card,
+    .theme-pack-overlay,
+    .theme-pack-overlay-foot {
+        transition: none;
+    }
+
+    .theme-pack-overlay-foot {
+        transform: none;
+    }
+}
+
+.theme-pack-empty {
+    padding: 1.5rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 0.5rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.theme-install-hint {
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+    line-height: 1.6;
+}
+
+.theme-install-hint code {
+    color: var(--bs-body-color);
+}
+</style>
+{/block}
+
+{block name="content"}
+<div class="app-main container-fluid">
+    {include file="public/page_header" icon="bi bi-palette" title="主题设置" desc="明暗、配色、侧栏即时生效；主题包切换动态加载样式，不刷新页面" actions="" /}
+
+    <div class="theme-page">
+        <div class="card theme-appearance-card">
+            <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <span class="fw-semibold">外观</span>
+                <span class="small text-body-secondary">即时生效，不刷新页面</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="theme-control-label">明暗模式</div>
+                        <div class="ws-theme-modes" role="group" aria-label="明暗模式">
+                            <button type="button" class="btn {if condition="$currentTheme['mode'] === 'auto'"}active{/if}" data-ws-theme-mode="auto" aria-pressed="{if condition="$currentTheme['mode'] === 'auto'"}true{else}false{/if}"><i class="bi bi-circle-half me-1"></i>自动</button>
+                            <button type="button" class="btn {if condition="$currentTheme['mode'] === 'light'"}active{/if}" data-ws-theme-mode="light" aria-pressed="{if condition="$currentTheme['mode'] === 'light'"}true{else}false{/if}"><i class="bi bi-sun-fill me-1"></i>亮色</button>
+                            <button type="button" class="btn {if condition="$currentTheme['mode'] === 'dark'"}active{/if}" data-ws-theme-mode="dark" aria-pressed="{if condition="$currentTheme['mode'] === 'dark'"}true{else}false{/if}"><i class="bi bi-moon-fill me-1"></i>暗色</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="theme-control-label">颜色主题</div>
+                        <div class="ws-theme-schemes" role="group" aria-label="颜色主题">
+                            <button type="button" class="ws-scheme-swatch {if condition="$currentTheme['scheme'] === 'blue'"}active{/if}" data-ws-scheme="blue" aria-label="蓝色" title="蓝色" aria-pressed="{if condition="$currentTheme['scheme'] === 'blue'"}true{else}false{/if}"><span class="ws-scheme-check bi bi-check-lg"></span></button>
+                            <button type="button" class="ws-scheme-swatch {if condition="$currentTheme['scheme'] === 'green'"}active{/if}" data-ws-scheme="green" aria-label="绿色" title="绿色" aria-pressed="{if condition="$currentTheme['scheme'] === 'green'"}true{else}false{/if}"><span class="ws-scheme-check bi bi-check-lg"></span></button>
+                            <button type="button" class="ws-scheme-swatch {if condition="$currentTheme['scheme'] === 'red'"}active{/if}" data-ws-scheme="red" aria-label="红色" title="红色" aria-pressed="{if condition="$currentTheme['scheme'] === 'red'"}true{else}false{/if}"><span class="ws-scheme-check bi bi-check-lg"></span></button>
+                            <button type="button" class="ws-scheme-swatch {if condition="$currentTheme['scheme'] === 'purple'"}active{/if}" data-ws-scheme="purple" aria-label="紫色" title="紫色" aria-pressed="{if condition="$currentTheme['scheme'] === 'purple'"}true{else}false{/if}"><span class="ws-scheme-check bi bi-check-lg"></span></button>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="theme-control-label">侧边栏</div>
+                        <div class="ws-theme-sidebars" role="group" aria-label="侧边栏模式">
+                            <button type="button" class="btn btn-sm text-start {if condition="$currentTheme['sidebar'] === 'auto'"}active{/if}" data-ws-theme-sidebar="auto" aria-pressed="{if condition="$currentTheme['sidebar'] === 'auto'"}true{else}false{/if}"><i class="bi bi-arrow-left-right me-1"></i>跟随主题</button>
+                            <button type="button" class="btn btn-sm text-start {if condition="$currentTheme['sidebar'] === 'dark'"}active{/if}" data-ws-theme-sidebar="dark" aria-pressed="{if condition="$currentTheme['sidebar'] === 'dark'"}true{else}false{/if}"><i class="bi bi-moon-stars-fill me-1"></i>始终深色</button>
+                            <button type="button" class="btn btn-sm text-start {if condition="$currentTheme['sidebar'] === 'light'"}active{/if}" data-ws-theme-sidebar="light" aria-pressed="{if condition="$currentTheme['sidebar'] === 'light'"}true{else}false{/if}"><i class="bi bi-sun-fill me-1"></i>始终亮色</button>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <span class="small text-body-secondary">当前主题包：<code id="ws-current-pack">{$currentPack|htmlspecialchars}</code></span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="ws-theme-reset">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>恢复网站默认
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {volist name="sections" id="section"}
+        <section class="theme-section">
+            <div class="theme-section-head">
+                <h5>{$section['title']}</h5>
+                <p>{$section['hint']}</p>
+            </div>
+            {if condition="empty($section['packs'])"}
+            <div class="theme-pack-empty">
+                <i class="bi bi-folder2-open me-1"></i>{$section['empty_text']}
+            </div>
+            {else}
+            <div class="theme-pack-grid">
+                {volist name="section.packs" id="pack"}
+                <div class="card theme-pack-card {if condition="$pack['is_current']"}is-current{/if}" data-pack-id="{$pack['id']|htmlspecialchars}">
+                    <div class="theme-pack-thumb">
+                        {if condition="$pack['previewUrl'] !== ''"}
+                        <img data-pack-preview src="{$pack['previewUrl']|htmlspecialchars}" alt="{$pack['name']|htmlspecialchars} 预览" loading="lazy">
+                        {/if}
+                        <div class="theme-pack-fallback" {if condition="$pack['previewUrl'] !== ''"}hidden{/if}>
+                            <i class="bi bi-palette2"></i>
+                            <span>{$pack['name']|htmlspecialchars}</span>
+                        </div>
+                        {if condition="$pack['is_current']"}
+                        <span class="badge text-bg-primary theme-pack-current">当前使用</span>
+                        {/if}
+                        <div class="theme-pack-overlay">
+                            <div class="theme-pack-overlay-tags">
+                                {volist name="pack.mode_labels" id="label"}
+                                <span class="badge">{$label|htmlspecialchars}</span>
+                                {/volist}
+                                {volist name="pack.sidebar_labels" id="label"}
+                                <span class="badge">{$label|htmlspecialchars}</span>
+                                {/volist}
+                            </div>
+                            <div class="theme-pack-overlay-foot">
+                                <div class="theme-pack-meta">
+                                    {$pack['id']|htmlspecialchars} · v{$pack['version']|htmlspecialchars}{if condition="$pack['author'] !== ''"} · {$pack['author']|htmlspecialchars}{/if}
+                                </div>
+                                <button type="button" class="btn btn-sm {if condition="$pack['is_current']"}btn-secondary{else}btn-primary{/if}"
+                                        data-theme-pack-apply="{$pack['id']|htmlspecialchars}"
+                                        {if condition="$pack['is_current']"}disabled{/if}>
+                                    {if condition="$pack['is_current']"}
+                                    <i class="bi bi-check2-circle me-1"></i>当前使用
+                                    {else}
+                                    <i class="bi bi-palette me-1"></i>应用主题
+                                    {/if}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="theme-pack-name">{$pack['name']|htmlspecialchars}</h6>
+                        {if condition="$pack['description'] !== ''"}
+                        <p class="theme-pack-desc" title="{$pack['description']|htmlspecialchars}">{$pack['description']|htmlspecialchars}</p>
+                        {/if}
+                    </div>
+                </div>
+                {/volist}
+            </div>
+            {/if}
+        </section>
+        {/volist}
+
+        <div class="theme-install-hint">
+            <i class="bi bi-info-circle me-1"></i>
+            主题包安装：将包含 <code>theme.json</code> 的目录复制到 <code>public/statics/themes/{id}/</code> 后刷新本页即可。
+            没有安装记录、启用/禁用状态，也不写数据库。
+        </div>
+    </div>
+</div>
+{/block}

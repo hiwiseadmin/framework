@@ -1,0 +1,169 @@
+{extend name="index/layout" /}
+
+{block name="content"}
+<div class="row">
+    <div class="col-12 text-center">
+        <h3 class="mb-3">正在安装系统</h3>
+        <p class="text-muted mb-4">请稍候，系统正在安装中，安装过程中请不要关闭或刷新页面。</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="install-process">
+            <div id="installSpinner" class="install-spinner text-center mb-4">
+                <span class="loading-spinner"></span>
+                <span class="text-muted">正在执行安装任务…</span>
+            </div>
+
+            <div id="installSteps" class="install-step-list" aria-live="polite"></div>
+
+            <div id="installResult" class="mt-3" aria-live="polite"></div>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-info-circle me-2"></i>安装信息</h5>
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td width="40%">数据库主机</td>
+                            <td>{$config.hostname|default='localhost'}</td>
+                        </tr>
+                        <tr>
+                            <td>数据库名称</td>
+                            <td>{$config.database|default='未设置'}</td>
+                        </tr>
+                        <tr>
+                            <td>数据表前缀</td>
+                            <td>{$config.prefix|default='ws_'}</td>
+                        </tr>
+                        <tr>
+                            <td>管理员账号</td>
+                            <td>{$config.admin_username|default='admin'}</td>
+                        </tr>
+                        <tr>
+                            <td>管理员密码</td>
+                            <td>{$hide_password|default='******'}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="alert alert-info alert-custom mt-4">
+                <i class="bi bi-hourglass-split me-2"></i>
+                <strong>安装过程可能需要几分钟时间</strong>
+                <p class="mb-0 mt-2">具体取决于服务器性能与数据量，请耐心等待，不要重复提交。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script nonce="{$csp_nonce}">
+$(document).ready(function() {
+    const installSteps = [
+        '准备安装环境',
+        '写入配置文件',
+        '创建数据库并执行迁移',
+        '初始化基础数据',
+        '完成安装'
+    ];
+
+    let isInstalling = false;
+    let stepsRendered = false;
+
+    function renderSteps() {
+        if (stepsRendered) return;
+        stepsRendered = true;
+        const html = installSteps.map(function(step, index) {
+            return '<div class="process-step step-pending" data-step="' + index + '">' +
+                '<div class="step-icon"><i class="bi bi-circle"></i></div>' +
+                '<div class="step-text">' + escapeHtml(step) + '</div>' +
+                '<div class="step-status"></div>' +
+                '</div>';
+        }).join('');
+        $('#installSteps').html(html);
+    }
+
+    function setStepsStatus(status) {
+        const $steps = $('#installSteps .process-step');
+        $steps.removeClass('step-pending step-active step-success step-error').addClass('step-' + status);
+        $steps.each(function() {
+            const $icon = $(this).find('.step-icon');
+            if (status === 'success') {
+                $icon.html('<i class="bi bi-check-circle-fill"></i>');
+            } else if (status === 'error') {
+                $icon.html('<i class="bi bi-x-circle-fill"></i>');
+            } else if (status === 'active') {
+                $icon.html('<span class="loading-spinner"></span>');
+            } else {
+                $icon.html('<i class="bi bi-circle"></i>');
+            }
+        });
+    }
+
+    function fail(message) {
+        isInstalling = false;
+        $(window).off('beforeunload.install');
+        setStepsStatus('error');
+        $('#installSpinner').addClass('d-none');
+        $('#installResult').html(
+            '<div class="alert alert-danger alert-custom" role="alert">' +
+            '<i class="bi bi-x-circle-fill me-2"></i>' +
+            '<strong>安装失败：</strong> ' + escapeHtml(message) +
+            '<div class="mt-3">' +
+            '<button type="button" class="btn btn-install" id="retryInstall">重新尝试安装</button>' +
+            '</div></div>'
+        );
+        showAlert(message, 'danger');
+    }
+
+    function startInstallation() {
+        if (isInstalling) return;
+        isInstalling = true;
+        renderSteps();
+        setStepsStatus('active');
+        $('#installResult').empty();
+        $('#installSpinner').removeClass('d-none');
+
+        $(window).on('beforeunload.install', function() {
+            return '安装正在进行，确定要离开当前页面吗？';
+        });
+
+        $.ajax({
+            url: "{:url('/install/index/install')}",
+            type: 'POST',
+            data: {},
+            timeout: 300000,
+            success: function(response) {
+                if (response && response.code === 1) {
+                    setStepsStatus('success');
+                    $('#installResult').html(
+                        '<div class="alert alert-success alert-custom" role="status">' +
+                        '<i class="bi bi-check-circle-fill me-2"></i>' +
+                        '<strong>安装成功：</strong> 正在跳转到完成页面…' +
+                        '</div>'
+                    );
+                    $(window).off('beforeunload.install');
+                    setTimeout(function() {
+                        window.location.href = response.redirect || "{:url('/install/index/complete')}";
+                    }, 800);
+                } else {
+                    fail((response && response.msg) || '安装失败，请稍后重试');
+                }
+            },
+            error: function(xhr) {
+                fail('请求失败：' + (xhr.statusText || '网络异常'));
+            }
+        });
+    }
+
+    $(document).on('click', '#retryInstall', function(e) {
+        e.preventDefault();
+        startInstallation();
+    });
+
+    setTimeout(startInstallation, 600);
+});
+</script>
+{/block}

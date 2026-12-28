@@ -1,0 +1,75 @@
+{extend name="public/base" /}
+
+{block name="title"}插件管理{/block}
+
+{block name="content"}
+<div class="app-main container-fluid">
+    {include file="public/page_header" icon="bi bi-puzzle" title="插件管理" desc="安装、启用与卸载插件" actions="" /}
+    <ul class="nav nav-tabs" id="category">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" data-catid="0" href="#"> 全部</a>
+        </li>
+    </ul>
+    <div id="toolbar" class="ws-toolbar">
+        <!-- 数据操作（左）-->
+        <div class="ws-toolbar-actions">
+            <button type="button" id="local_install" class="btn btn-sm btn-primary"><i class="bi bi-upload me-1"></i>本地安装</button>
+            <input type="file" id="local_install_file" class="form-control d-none" accept="">
+            <div class="btn-group btn-group-sm" role="group" aria-label="插件来源">
+                <input type="radio" class="btn-check" name="soft_type" id="soft_type_all" autocomplete="off" value="all" checked>
+                <label class="btn btn-sm btn-outline-secondary" for="soft_type_all"><i class="bi bi-list-task me-1"></i>全部</label>
+
+                <input type="radio" class="btn-check" name="soft_type" id="soft_type_local" autocomplete="off" value="local">
+                <label class="btn btn-sm btn-outline-secondary" for="soft_type_local"><i class="bi bi-pc-display-horizontal me-1"></i>本地插件</label>
+            </div>
+        </div>
+        <!-- 视图工具（右） -->
+        <div class="ws-toolbar-tools">
+            <!-- 市场访问令牌：在线插件浏览与评价需要（个人访问令牌，作用域含 market:read / market:review） -->
+            <button type="button" id="plugin_token" class="btn btn-sm btn-outline-secondary"
+                    data-bs-toggle="modal" data-bs-target="#tokenModal"
+                    title="市场访问令牌（在线插件列表与评价需要）"><i class="bi bi-key"></i></button>
+            <button type="button" id="refresh" class="btn-refresh btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>刷新</button>
+        </div>
+    </div>
+    <table id="table"></table>
+
+    <!-- 市场访问令牌 Modal -->
+    <div class="modal fade" id="tokenModal" tabindex="-1" data-bs-keyboard="false" role="dialog"
+        aria-labelledby="tokenModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" style="max-width:520px;" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tokenModalTitle">市场访问令牌</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info small" role="alert">
+                        在线插件列表与插件评价需要市场访问令牌（个人访问令牌 PAT）。
+                        请到会员中心「账号安全 → 访问令牌」生成：<br>
+                        ・浏览插件列表需包含 <code>market:read</code>；<br>
+                        ・提交插件评价还需 <code>market:review</code>。<br>
+                        令牌只保存在本站服务端（加密存储），不会回显完整内容。
+                    </div>
+                    <div class="alert alert-warning small" id="tokenNotice" hidden></div>
+                    <div class="mb-2 small" id="tokenStatus"></div>
+                    <form id="tokenForm" method="post" action="/admin/plugin/marketTokenSave">
+                        <div class="mb-2">
+                            <label class="form-label" for="tokenInput">访问令牌</label>
+                            <textarea class="form-control font-monospace" id="tokenInput" name="token" rows="3"
+                                placeholder="wspat_..." autocomplete="off" spellcheck="false"></textarea>
+                            <div class="form-text">仅支持通过 Authorization: Bearer 传递的令牌；JWT 亦可临时使用（2 小时过期）。</div>
+                        </div>
+                        <div class="alert alert-danger small mb-2" id="tokenError" hidden></div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="tokenSaveBtn">保存并验证</button>
+                            <button type="button" class="btn btn-outline-danger" id="tokenClearBtn" hidden>清除令牌</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{/block}
