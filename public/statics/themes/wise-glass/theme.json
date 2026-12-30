@@ -1,0 +1,16 @@
+{
+    "id": "wise-glass",
+    "name": "毛玻璃",
+    "version": "1.0.0",
+    "contract": 1,
+    "type": "material",
+    "author": "WiseAdmin",
+    "description": "官方主题包：分层场景光斑、三档玻璃透明度、顶边高光与可访问性降级。材质与风格完全在包内实现，不与全局维度耦合。",
+    "preview": "preview.svg",
+    "official": true,
+    "styles": ["glass.css"],
+    "supports": {
+        "modes": ["light", "dark"],
+        "sidebars": ["auto", "light", "dark"]
+    }
+}

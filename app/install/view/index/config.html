@@ -1,0 +1,364 @@
+{extend name="index/layout" /}
+
+{block name="content"}
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-4">数据库配置</h3>
+
+        <form id="configForm" autocomplete="off">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="bi bi-database me-2"></i>数据库设置</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label" for="hostname">数据库主机</label>
+                                <input type="text" class="form-control" id="hostname" name="hostname" required
+                                       value="{$default.hostname}"
+                                       placeholder="通常为 localhost 或 127.0.0.1">
+                                <small class="form-text text-muted">数据库服务器地址</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="hostport">数据库端口</label>
+                                <input type="number" class="form-control" id="hostport" name="hostport"
+                                       value="{$default.hostport}" min="1" max="65535" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="database">数据库名</label>
+                                <input type="text" class="form-control" id="database" name="database" required
+                                       placeholder="数据库不存在时将自动创建">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="username">用户名</label>
+                                <input type="text" class="form-control" id="username" name="username" required
+                                       value="{$default.username}">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="db_password">密码</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="db_password" name="password"
+                                           autocomplete="new-password" placeholder="数据库用户密码">
+                                    <button type="button" class="btn btn-outline-secondary toggle-password"
+                                            data-toggle-password="db_password" title="显示密码" aria-label="显示密码"
+                                            aria-pressed="false">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="prefix">数据表前缀</label>
+                                <input type="text" class="form-control" id="prefix" name="prefix"
+                                       value="{$default.prefix}" placeholder="ws_">
+                                <small class="form-text text-muted">用于区分同一数据库中的多个应用</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <button type="button" id="testConnection" class="btn btn-outline-primary">
+                                    <i class="bi bi-plug"></i> 测试连接
+                                </button>
+                            </div>
+
+                            <div id="testResult" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>管理员设置</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label" for="admin_username">管理员账号</label>
+                                <input type="text" class="form-control" id="admin_username" name="admin_username" required
+                                       value="{$default.admin_username}"
+                                       placeholder="登录后台使用的用户名" minlength="3">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="admin_password">管理员密码</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="admin_password"
+                                           name="admin_password" required minlength="8"
+                                           autocomplete="new-password" placeholder="至少 8 位，建议包含字母、数字和符号">
+                                    <button type="button" class="btn btn-outline-secondary" id="generatePassword"
+                                            title="生成随机密码" aria-label="生成随机密码">
+                                        <i class="bi bi-shuffle"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary toggle-password"
+                                            data-toggle-password="admin_password" title="显示密码" aria-label="显示密码"
+                                            aria-pressed="false">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength mt-2">
+                                    <div class="strength-bar" id="passwordStrength"></div>
+                                </div>
+                                <small class="form-text" id="passwordStrengthText" aria-live="polite"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="admin_password_confirm">确认密码</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="admin_password_confirm"
+                                           name="admin_password_confirm" required minlength="8" autocomplete="new-password">
+                                    <button type="button" class="btn btn-outline-secondary toggle-password"
+                                            data-toggle-password="admin_password_confirm" title="显示密码" aria-label="显示密码"
+                                            aria-pressed="false">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="admin_email">管理员邮箱</label>
+                                <input type="email" class="form-control" id="admin_email" name="admin_email" required
+                                       value="{$default.admin_email}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="bi bi-globe me-2"></i>站点设置</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label" for="site_name">站点名称</label>
+                                <input type="text" class="form-control" id="site_name" name="site_name" required
+                                       value="{$default.site_name}" minlength="2"
+                                       placeholder="您的网站名称">
+                            </div>
+
+                            <div class="alert alert-info alert-custom mt-3">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                <strong>建议：</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>使用强密码，包含大小写字母、数字和特殊字符</li>
+                                    <li>建议使用专用数据库用户，不要使用 root 账号</li>
+                                    <li>请确保数据库版本为 MySQL {$mysql_min_version} 或更高</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="alert alert-warning alert-custom">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>重要提示：</strong> 请确保数据库连接信息正确，安装过程将会创建数据表并初始化数据，已有数据将被覆盖！
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="d-none" tabindex="-1" aria-hidden="true">提交</button>
+        </form>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script nonce="{$csp_nonce}">
+$(document).ready(function() {
+    const form = document.getElementById('configForm');
+
+    // 密码明/密文切换
+    function setPasswordVisibility(inputId, visible) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.type = visible ? 'text' : 'password';
+
+        const btn = document.querySelector('[data-toggle-password="' + inputId + '"]');
+        if (!btn) return;
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('bi-eye', !visible);
+            icon.classList.toggle('bi-eye-slash', visible);
+        }
+        const label = visible ? '隐藏密码' : '显示密码';
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    }
+
+    $('[data-toggle-password]').click(function() {
+        const inputId = $(this).data('toggle-password');
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        setPasswordVisibility(inputId, input.type === 'password');
+    });
+
+    // 密码强度条
+    function updatePasswordStrength(password) {
+        const bar = $('#passwordStrength');
+        const textEl = $('#passwordStrengthText');
+        bar.removeClass('strength-weak strength-fair strength-good strength-strong');
+
+        if (!password) {
+            bar.css('width', '0%');
+            textEl.text('');
+            return;
+        }
+
+        const strength = checkPasswordStrength(password);
+        if (strength <= 2) {
+            bar.css('width', '25%').addClass('strength-weak');
+            textEl.text('密码强度：弱');
+        } else if (strength === 3) {
+            bar.css('width', '50%').addClass('strength-fair');
+            textEl.text('密码强度：一般');
+        } else if (strength === 4) {
+            bar.css('width', '75%').addClass('strength-good');
+            textEl.text('密码强度：良好');
+        } else {
+            bar.css('width', '100%').addClass('strength-strong');
+            textEl.text('密码强度：强');
+        }
+    }
+
+    $('#generatePassword').click(function() {
+        const password = WiseInstall.generatePassword(12);
+        $('#admin_password').val(password);
+        $('#admin_password_confirm').val(password);
+        $('#admin_password_confirm')[0].setCustomValidity('');
+        // 随机密码生成后以明码展示，方便记录；可随时点击眼睛按钮隐藏
+        setPasswordVisibility('admin_password', true);
+        setPasswordVisibility('admin_password_confirm', true);
+        updatePasswordStrength(password);
+        $('#admin_password').focus();
+    });
+
+    $('#admin_password').on('input', function() {
+        updatePasswordStrength($(this).val());
+        const confirmEl = $('#admin_password_confirm')[0];
+        if (confirmEl.value) {
+            confirmEl.setCustomValidity(confirmEl.value === this.value ? '' : '两次输入的密码不一致');
+        }
+    });
+
+    $('#admin_password_confirm').on('input blur', function() {
+        this.setCustomValidity(this.value === $('#admin_password').val() ? '' : '两次输入的密码不一致');
+    });
+
+    $('#admin_email').on('blur', function() {
+        this.setCustomValidity(isValidEmail(this.value) ? '' : '请输入有效的邮箱地址');
+    }).on('input', function() {
+        this.setCustomValidity('');
+    });
+
+    // 测试数据库连接（仅校验数据库字段）
+    $('#testConnection').click(function() {
+        const btn = $(this);
+
+        const dbFields = ['hostname', 'hostport', 'database', 'username'];
+        for (const id of dbFields) {
+            const el = document.getElementById(id);
+            if (!el.checkValidity()) {
+                el.reportValidity();
+                return;
+            }
+        }
+
+        showLoading(btn);
+
+        $.ajax({
+            url: "{:url('/install/index/config')}",
+            type: 'POST',
+            data: {
+                action: 'test',
+                hostname: $('#hostname').val(),
+                database: $('#database').val(),
+                username: $('#username').val(),
+                password: $('#db_password').val(),
+                hostport: $('#hostport').val(),
+                prefix: $('#prefix').val()
+            },
+            success: function(response) {
+                hideLoading(btn, '<i class="bi bi-plug"></i> 测试连接');
+
+                if (response.code === 1 && response.data) {
+                    const data = response.data;
+                    // 后端在 127.0.0.1 / localhost 之间自动适配成功时回填实际可用的主机名
+                    if (data.hostname) {
+                        $('#hostname').val(data.hostname);
+                    }
+                    const alertClass = data.database_exists ? 'alert-warning' : 'alert-success';
+                    const icon = data.database_exists ? 'bi-exclamation-triangle' : 'bi-check-circle';
+                    const message = (data.message || '') + (data.database_version
+                        ? '（MySQL ' + data.database_version + '）' : '');
+
+                    $('#testResult').html(
+                        '<div class="alert alert-custom ' + alertClass + '" role="status">' +
+                        '<i class="bi ' + icon + ' me-2"></i>' + escapeHtml(message) +
+                        '</div>'
+                    );
+                } else {
+                    $('#testResult').empty();
+                    showAlert(response.msg || '连接失败', 'danger');
+                }
+            },
+            error: function(xhr) {
+                hideLoading(btn, '<i class="bi bi-plug"></i> 测试连接');
+                showAlert('请求失败：' + (xhr.statusText || '网络异常'), 'danger');
+            }
+        });
+    });
+
+    // 底部“下一步”按钮走表单提交（校验通过后才保存配置并跳转）
+    $('.btn-install').click(function(e) {
+        e.preventDefault();
+        if ($(form).data('submitting')) return;
+        $(form).trigger('submit');
+    });
+
+    // 提交配置
+    $(form).submit(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        if ($('#admin_password').val() !== $('#admin_password_confirm').val()) {
+            showAlert('两次输入的密码不一致', 'danger');
+            return;
+        }
+
+        const btn = $('.btn-install');
+        $(form).data('submitting', true);
+        showLoading(btn);
+
+        $.ajax({
+            url: "{:url('/install/index/config')}",
+            type: 'POST',
+            data: $(this).serialize(),
+            success: function(response) {
+                if (response.code === 1) {
+                    window.location.href = "{:url('/install/index/install')}";
+                } else {
+                    $(form).data('submitting', false);
+                    hideLoading(btn, '下一步 <i class="bi bi-arrow-right"></i>');
+                    showAlert(response.msg || '配置校验失败', 'danger');
+                }
+            },
+            error: function(xhr) {
+                $(form).data('submitting', false);
+                hideLoading(btn, '下一步 <i class="bi bi-arrow-right"></i>');
+                showAlert('请求失败：' + (xhr.statusText || '网络异常'), 'danger');
+            }
+        });
+    });
+});
+</script>
+{/block}

@@ -1,0 +1,15 @@
+{
+    "id": "wise-default",
+    "name": "默认主题",
+    "version": "1.0.0",
+    "contract": 1,
+    "type": "mixed",
+    "author": "WiseAdmin",
+    "description": "框架默认主题：不追加任何样式，直接使用核心令牌层、4 套配色与实色观感。切换到它就是恢复默认外观，也是主题包的兜底项。",
+    "preview": "preview.svg",
+    "styles": [],
+    "supports": {
+        "modes": ["light", "dark"],
+        "sidebars": ["auto", "light", "dark"]
+    }
+}

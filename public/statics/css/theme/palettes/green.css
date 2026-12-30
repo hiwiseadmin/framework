@@ -1,0 +1,50 @@
+/* ============================================================
+   配色包 · green
+   ------------------------------------------------------------
+   品牌色 + 画布色调；契约与白名单见 palettes/blue.css。
+   ============================================================ */
+
+/* —— 绿 —— */
+[data-color-scheme="green"][data-bs-theme="dark"] {
+    --ws-brand: #64dca0;
+    --ws-brand-rgb: 100, 220, 160;
+    --ws-brand-hover: #85e6b6;
+    --ws-brand-active: #a6f0cc;
+    --ws-on-brand: #08281c;
+    --ws-brand-bg-subtle: rgba(100, 220, 160, 0.14);
+    --ws-brand-border-subtle: rgba(100, 220, 160, 0.35);
+    --ws-brand-text-emphasis: #a6f0cc;
+}
+
+[data-color-scheme="green"][data-bs-theme="light"] {
+    --ws-brand: #0e7c5a;
+    --ws-brand-rgb: 14, 124, 90;
+    --ws-brand-hover: #0c6a4d;
+    --ws-brand-active: #0a583f;
+    --ws-on-brand: #ffffff;
+    --ws-brand-bg-subtle: rgba(14, 124, 90, 0.08);
+    --ws-brand-border-subtle: rgba(14, 124, 90, 0.28);
+    --ws-brand-text-emphasis: #0a583f;
+}
+
+[data-color-scheme="green"][data-bs-theme="dark"] {
+    --ws-bg-canvas: #1a2a24;
+    --ws-bg-canvas-rgb: 26, 42, 36;
+    --ws-bg-surface: #213229;
+    --ws-bg-surface-rgb: 33, 50, 41;
+    --ws-bg-elevated: #25392f;
+    --ws-bg-elevated-rgb: 37, 57, 47;
+    --ws-bg-hover: #2b3a33;
+    --ws-bg-active: #334539;
+    --ws-border-default: #3a4a44;
+    --ws-border-strong: #4a5c54;
+}
+
+[data-color-scheme="green"][data-bs-theme="light"] {
+    --ws-bg-canvas: #f5faf7;
+    --ws-bg-canvas-rgb: 245, 250, 247;
+    --ws-bg-hover: #e8f1ec;
+    --ws-bg-active: #ddeae3;
+    --ws-border-default: #d3e3da;
+    --ws-border-strong: #b7cdc1;
+}
