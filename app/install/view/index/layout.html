@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{:token()}">
+    <title>{$system_name|default='WiseAdmin 后台管理系统'} - 安装向导</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="/statics/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/statics/libs/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="/statics/libs/ws-layer/ws-layer.css" rel="stylesheet">
+    <link href="/statics/css/install.css" rel="stylesheet">
+</head>
+<body class="install-body">
+<div class="install-wrapper">
+    <div class="install-container">
+        <div class="install-header">
+            <h1>{$system_name|default='WiseAdmin 后台管理系统'} 安装向导</h1>
+            <div class="version">版本 {$version|default=''}</div>
+        </div>
+
+        {if $current_step >= 0}
+        <div class="install-progress" role="progressbar" aria-label="安装进度" aria-valuemin="0" aria-valuemax="{$total_steps}" aria-valuenow="{$current_step + 1}">
+            <div class="install-progress-bar" style="width: {$progress}%"></div>
+        </div>
+
+        <div class="install-steps">
+            {volist name="steps" id="stepName" key="index"}
+            <div class="step-item {$index - 1 < $current_step ? 'completed' : ''} {$index - 1 == $current_step ? 'active' : ''}"{if $index - 1 == $current_step} aria-current="step"{/if}>
+                <div class="step-number">
+                    {if $index - 1 < $current_step}<i class="bi bi-check-lg"></i>{else}{$index}{/if}
+                </div>
+                <div class="step-name">{$stepName}</div>
+            </div>
+            {/volist}
+        </div>
+        {/if}
+
+        <div class="install-content">
+            {block name="content"}{/block}
+        </div>
+
+        {if $current_step >= 0 && $step != 'complete' && !($step == 'index' && $installed)}
+        <div class="install-footer">
+            <div class="text-start">
+                {if !empty($prev_step)}
+                <a href="{:url('/install/index/' . $prev_step)}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> 上一步
+                </a>
+                {/if}
+            </div>
+
+            <div class="text-end">
+                {if $step != 'install' && !empty($next_step)}
+                {if $step == 'license'}
+                <button type="button" class="btn btn-install" id="licenseNextBtn" disabled aria-disabled="true">
+                    下一步 <i class="bi bi-arrow-right"></i>
+                </button>
+                {else}
+                <a href="{:url('/install/index/' . $next_step)}" class="btn btn-install">
+                    下一步 <i class="bi bi-arrow-right"></i>
+                </a>
+                {/if}
+                {/if}
+            </div>
+        </div>
+        {/if}
+
+        <div class="install-meta">
+            <span>&copy; {$author|default='WiseAdmin'}</span>
+            {if !empty($website)}
+            <span><a href="{$website}" target="_blank" rel="noopener noreferrer">{$website}</a></span>
+            {/if}
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="/statics/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- jQuery -->
+<script src="/statics/js/jquery/jquery.min.js"></script>
+<script type="module" src="/statics/libs/ws-layer/ws-layer.js"></script>
+<script src="/statics/install/install.js"></script>
+
+<script nonce="{$csp_nonce}">
+// CSRF Token
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+
+// HTML 转义，避免服务端消息被当作 HTML 注入
+function escapeHtml(str) {
+    return $('<div>').text(str == null ? '' : String(str)).html();
+}
+
+// 全局函数
+function showLoading(btn) {
+    if (btn) {
+        $(btn).prop('disabled', true).addClass('is-loading');
+        $(btn).html('<span class="loading-spinner"></span>处理中...');
+    }
+}
+
+function hideLoading(btn, text) {
+    if (btn) {
+        $(btn).prop('disabled', false).removeClass('is-loading');
+        $(btn).html(text || '提交');
+    }
+}
+
+function showAlert(message, type = 'success') {
+    const text = message == null ? '' : String(message);
+    const iconMap = { success: 1, danger: 3, warning: 2, info: 0 };
+    const titleMap = { success: '成功', danger: '错误', warning: '提示', info: '提示' };
+    const icon = Object.prototype.hasOwnProperty.call(iconMap, type) ? iconMap[type] : iconMap.info;
+    const title = Object.prototype.hasOwnProperty.call(titleMap, type) ? titleMap[type] : titleMap.info;
+
+    // 统一使用 Layer 弹层提示：无论页面滚动到什么位置、屏幕大小如何，都能看到提示
+    if (window.wsLayer && typeof window.wsLayer.alert === 'function') {
+        window.wsLayer.alert(
+            '<div class="install-layer-alert-content">' + escapeHtml(text) + '</div>',
+            {
+                title: title,
+                icon: icon,
+                skin: 'install-layer-alert'
+            }
+        );
+        return;
+    }
+
+    // 极端情况下（ws-layer 资源未加载）仍保证能看到错误内容
+    window.alert(text);
+}
+
+// 密码强度检查（与页面提示保持一致：至少 8 位）
+function checkPasswordStrength(password) {
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^a-zA-Z0-9]/.test(password)) score++;
+
+    return score;
+}
+
+// 验证邮箱格式
+function isValidEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+</script>
+
+{block name="script"}{/block}
+</body>
+</html>

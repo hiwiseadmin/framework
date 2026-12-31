@@ -1,0 +1,50 @@
+/* ============================================================
+   配色包 · purple
+   ------------------------------------------------------------
+   品牌色 + 画布色调；契约与白名单见 palettes/blue.css。
+   ============================================================ */
+
+/* —— 紫 —— */
+[data-color-scheme="purple"][data-bs-theme="dark"] {
+    --ws-brand: #b48cff;
+    --ws-brand-rgb: 180, 140, 255;
+    --ws-brand-hover: #c6a7ff;
+    --ws-brand-active: #d8c2ff;
+    --ws-on-brand: #1a0d2e;
+    --ws-brand-bg-subtle: rgba(180, 140, 255, 0.14);
+    --ws-brand-border-subtle: rgba(180, 140, 255, 0.35);
+    --ws-brand-text-emphasis: #d8c2ff;
+}
+
+[data-color-scheme="purple"][data-bs-theme="light"] {
+    --ws-brand: #6f42c1;
+    --ws-brand-rgb: 111, 66, 193;
+    --ws-brand-hover: #5e37a6;
+    --ws-brand-active: #4e2d8a;
+    --ws-on-brand: #ffffff;
+    --ws-brand-bg-subtle: rgba(111, 66, 193, 0.08);
+    --ws-brand-border-subtle: rgba(111, 66, 193, 0.28);
+    --ws-brand-text-emphasis: #4e2d8a;
+}
+
+[data-color-scheme="purple"][data-bs-theme="dark"] {
+    --ws-bg-canvas: #2a1a3a;
+    --ws-bg-canvas-rgb: 42, 26, 58;
+    --ws-bg-surface: #322142;
+    --ws-bg-surface-rgb: 50, 33, 66;
+    --ws-bg-elevated: #39294a;
+    --ws-bg-elevated-rgb: 57, 41, 74;
+    --ws-bg-hover: #3d2b4e;
+    --ws-bg-active: #4a3358;
+    --ws-border-default: #4a3a5a;
+    --ws-border-strong: #5c4a6e;
+}
+
+[data-color-scheme="purple"][data-bs-theme="light"] {
+    --ws-bg-canvas: #f8f6fb;
+    --ws-bg-canvas-rgb: 248, 246, 251;
+    --ws-bg-hover: #eee9f6;
+    --ws-bg-active: #e3dcf0;
+    --ws-border-default: #ddd4ea;
+    --ws-border-strong: #c3b5da;
+}

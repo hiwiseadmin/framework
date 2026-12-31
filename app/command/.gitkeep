@@ -1,0 +1,7 @@
+# 业务命令目录（项目自有命令，不随框架发包）
+#
+# 安装到项目后，在此新增项目自己的命令，并在 config/console.php 的 commands 中注册。
+# 本仓库的框架级命令在 extend/wise/command/（extend.json 声明），
+# 官网/宿主私有命令在 extend/host/command/（extend/host/extend.json 声明）。
+# src/.gitattributes 已排除本目录下所有 .php（仅保留本文件占位），
+# release.php::buildMainTree() 同样只保留本文件。

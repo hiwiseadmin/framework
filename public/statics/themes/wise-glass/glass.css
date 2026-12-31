@@ -1,0 +1,341 @@
+/* ============================================================
+   主题包 · wise-glass（毛玻璃材质）
+   ------------------------------------------------------------
+   设计参考：uiCookies Glassmorphism CSS UI Kit（Bootstrap 5.3.8 版）
+     https://uicookies.com/glassmorphism-css/
+     https://uicookies.com/snippets/glassmorphism-dashboard/
+   只借鉴它的「令牌分档 + 场景配方 + 边缘高光」，不引入它的组件与场景开关。
+
+   核心口径（与参考库一致）：
+     · 场景 = 一层基础渐变 + 4 个低饱和 mesh 球，而不是近黑底 + 强紫光；
+     · 三档不透明度：面 .6 / 浮层 .82 / 控件 .5，层级越高越不透明；
+     · 1px 边框 + inset 顶边高光 + 收住中心的阴影（负 spread）；
+     · 玻璃上的文字用独立 ink / ink-soft，不直接吃原主题前景色；
+     · 主按钮仍是实色，不透明、对比度确定。
+
+   工程约束（沿用 WiseAdmin 自己的，不要为了好看破坏）：
+     1. 只给少量固定层建合成层：顶栏、侧栏、下拉、弹窗、抽屉、Toast、
+        ws-layer 面板（同时存在 ≤ 5 层）；卡片与表格不 blur，只做半透明 +
+        高光边 + 阴影，避免列表页几十个离屏合成把滚动帧率打穿。
+     2. iframe 子框架页由首屏脚本打 data-ws-subframe="1"：透明、不画光斑，
+        让父窗口的场景透上来（blur 不能跨文档，各画一份会有接缝）。
+     3. 回退三档：@supports 无 blur / prefers-reduced-transparency /
+        低端设备 data-ws-perf="lite" → 去 blur + 提高不透明度，不突然变回实色。
+     4. Bootstrap 的 .border / .shadow / .bg-* 工具类带 !important，
+        覆盖它们必须同属性 !important + 更高特异性（ws-layer 就带这两个类）。
+   ============================================================ */
+
+/* ============================================================
+   1. 通用材质令牌（无明暗差异的部分）
+   ============================================================ */
+html[data-ws-theme="wise-glass"] {
+    --ws-material-surface-alpha: 0.6;
+    --ws-material-elevated-alpha: 0.82;
+    --ws-material-control-alpha: 0.5;
+    --ws-material-blur: 18px;
+    --ws-material-saturate: 1.5;
+    --ws-material-filter: blur(var(--ws-material-blur)) saturate(var(--ws-material-saturate));
+    --ws-material-radius: 16px;
+}
+
+/* ============================================================
+   2. 明暗两态的令牌与派生面颜色
+   ------------------------------------------------------------
+   必须写在「材质 + 明暗」块（0,2,1）里：
+   配色块 [data-color-scheme][data-bs-theme] 是 (0,2,0)，写在外层会被盖掉。
+   ============================================================ */
+
+/* 暗色：深色玻璃盖在深色场景上，边框柔和、边缘偏冷白 */
+html[data-ws-theme="wise-glass"][data-bs-theme="dark"] {
+    color-scheme: dark;
+    background-color: #0a0c22;
+
+    --ws-material-tint: 16, 18, 44;
+    --ws-material-border-alpha: 0.2;
+    --ws-material-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --ws-material-edge: rgba(214, 220, 255, 0.72);
+    --ws-material-ink: #f5f6ff;
+    --ws-material-ink-soft: #d0d3ee;
+    --ws-material-ink-inverse: #0a0c22;
+    --ws-material-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+
+    --ws-scene:
+        radial-gradient(38% 46% at 12% 14%, rgba(var(--ws-brand-rgb), 0.42), transparent 70%),
+        radial-gradient(34% 40% at 88% 12%, rgba(225, 29, 72, 0.26), transparent 70%),
+        radial-gradient(42% 44% at 78% 88%, rgba(8, 145, 178, 0.34), transparent 72%),
+        radial-gradient(32% 36% at 18% 86%, rgba(202, 138, 4, 0.22), transparent 70%),
+        linear-gradient(155deg, #0a0c22 0%, #170c2c 52%, #06171f 100%);
+
+    --ws-bg-canvas: transparent;
+    --ws-bg-surface: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha));
+    --ws-bg-elevated: rgba(var(--ws-material-tint), var(--ws-material-elevated-alpha));
+    --ws-bg-inset: rgba(10, 12, 34, 0.35);
+    --ws-border-default: rgba(255, 255, 255, 0.2);
+    --ws-bg-hover: rgba(255, 255, 255, 0.08);
+    --ws-bg-active: rgba(255, 255, 255, 0.14);
+    --ws-control-bg: rgba(var(--ws-material-tint), var(--ws-material-control-alpha));
+
+    --ws-fg-default: var(--ws-material-ink);
+    --ws-fg-muted: var(--ws-material-ink-soft);
+    --ws-fg-subtle: var(--ws-material-ink-soft);
+}
+
+/* 亮色：浅色玻璃 + 深色文字；边框接近纯白，靠 inset 高光与紫灰阴影拉出层次 */
+html[data-ws-theme="wise-glass"][data-bs-theme="light"] {
+    color-scheme: light;
+    background-color: #eceffe;
+
+    --ws-material-tint: 255, 255, 255;
+    --ws-material-border-alpha: 0.8;
+    --ws-material-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --ws-material-edge: rgba(36, 32, 88, 0.9);
+    --ws-material-ink: #16133a;
+    --ws-material-ink-soft: #3b3862;
+    --ws-material-ink-inverse: #ffffff;
+    --ws-material-shadow: 0 18px 40px -18px rgba(37, 30, 102, 0.45);
+
+    --ws-scene:
+        radial-gradient(38% 46% at 12% 14%, rgba(var(--ws-brand-rgb), 0.26), transparent 70%),
+        radial-gradient(34% 40% at 88% 12%, rgba(251, 113, 133, 0.22), transparent 70%),
+        radial-gradient(42% 44% at 78% 88%, rgba(34, 211, 238, 0.26), transparent 72%),
+        radial-gradient(32% 36% at 18% 86%, rgba(253, 224, 71, 0.2), transparent 70%),
+        linear-gradient(155deg, #eceffe 0%, #fbeef7 52%, #e6f6fb 100%);
+
+    --ws-bg-canvas: transparent;
+    --ws-bg-surface: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha));
+    --ws-bg-elevated: rgba(var(--ws-material-tint), var(--ws-material-elevated-alpha));
+    --ws-bg-inset: rgba(236, 238, 254, 0.55);
+    --ws-border-default: rgba(36, 32, 88, 0.18);
+    --ws-bg-hover: rgba(36, 32, 88, 0.05);
+    --ws-bg-active: rgba(36, 32, 88, 0.09);
+    --ws-control-bg: rgba(var(--ws-material-tint), var(--ws-material-control-alpha));
+
+    --ws-fg-default: var(--ws-material-ink);
+    --ws-fg-muted: var(--ws-material-ink-soft);
+    --ws-fg-subtle: var(--ws-material-ink-soft);
+}
+
+/* ============================================================
+   3. 场景层（body::before）
+   ------------------------------------------------------------
+   body 必须透明：伪元素 z-index:-1 只会画在「body 背景之上、内容之下」，
+   body 若不透明，场景会被自己盖掉（最常见的“写了没效果”）。
+   ============================================================ */
+html[data-ws-theme="wise-glass"] body,
+html[data-ws-theme="wise-glass"] body.bg-body-tertiary {
+    background-color: transparent !important;
+}
+
+html[data-ws-theme="wise-glass"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--ws-scene);
+    pointer-events: none;
+}
+
+/* 子框架页（ws-layer iframe）：不画场景、不铺底色，让父窗口透上来 */
+html[data-ws-theme="wise-glass"][data-ws-subframe="1"] {
+    background-color: transparent;
+}
+
+html[data-ws-theme="wise-glass"][data-ws-subframe="1"] body::before {
+    content: none;
+}
+
+/* ============================================================
+   4.  Bootstrap 表面工具类覆盖
+   ------------------------------------------------------------
+   .bg-* / .shadow / .border 全部带 !important；侧栏走自己的 --ws-sb-bg，
+   故排除 .aside-wrapper，避免两套透明度打架。
+   ============================================================ */
+html[data-ws-theme="wise-glass"] .bg-body {
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha)) !important;
+}
+
+html[data-ws-theme="wise-glass"] .bg-body-secondary:not(.aside-wrapper) {
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-elevated-alpha)) !important;
+}
+
+html[data-ws-theme="wise-glass"] .app-header .navbar {
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha)) !important;
+}
+
+/* 顶栏有两行 .navbar；backdrop-filter 让每个 navbar 各自成为层叠上下文，
+   第二行在 DOM 中靠后，会盖住第一行里的下拉菜单。抬高第一行让下拉浮在标签栏之上 */
+html[data-ws-theme="wise-glass"] .app-header > .navbar:first-of-type {
+    z-index: 1;
+}
+
+/* Bootstrap tooltip 默认 color = --bs-body-bg（玻璃下透明）、bg = --bs-emphasis-color，
+   直接继承会变成「字与底同色」。必须显式给出前景/背景令牌 */
+html[data-ws-theme="wise-glass"] .tooltip {
+    --bs-tooltip-bg: var(--ws-material-ink);
+    --bs-tooltip-color: var(--ws-material-ink-inverse);
+}
+
+/* 侧栏变量必须声明在侧栏元素自身（否则 var() 在 <html> 上提前求值） */
+html[data-ws-theme="wise-glass"] [data-ws-theme-scope="sidebar"] {
+    --ws-sb-bg: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha));
+}
+
+/* ============================================================
+   5. 建合成层的层（数量受控：同时 ≤ 5 层）
+   ------------------------------------------------------------
+   顶边高光 + 阴影一起给，玻璃的“厚度”主要来自这道 1px 内高光；
+   只设 border-color 会像一块半透明塑料板。
+   ============================================================ */
+html[data-ws-theme="wise-glass"] .app-header .navbar,
+html[data-ws-theme="wise-glass"] [data-ws-theme-scope="sidebar"] .aside-wrapper,
+html[data-ws-theme="wise-glass"] .dropdown-menu,
+html[data-ws-theme="wise-glass"] .modal-content,
+html[data-ws-theme="wise-glass"] .offcanvas,
+html[data-ws-theme="wise-glass"] .toast {
+    -webkit-backdrop-filter: var(--ws-material-filter);
+    backdrop-filter: var(--ws-material-filter);
+    border-color: rgba(255, 255, 255, var(--ws-material-border-alpha)) !important;
+    box-shadow: var(--ws-material-highlight), var(--ws-material-shadow) !important;
+}
+
+/* ws-layer：loading / tips 复用同一个 .ws-layer 类，必须排除，
+   否则「加载中」会变成玻璃面板、tips 会多出一层无谓 blur */
+html[data-ws-theme="wise-glass"] .ws-layer:not(.ws-layer-loading):not(.ws-layer-tips) {
+    -webkit-backdrop-filter: var(--ws-material-filter);
+    backdrop-filter: var(--ws-material-filter);
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-elevated-alpha)) !important;
+    border-color: rgba(255, 255, 255, var(--ws-material-border-alpha)) !important;
+    box-shadow: var(--ws-material-highlight), var(--ws-material-shadow) !important;
+}
+
+html[data-ws-theme="wise-glass"] .ws-layer-loading,
+html[data-ws-theme="wise-glass"] .ws-layer-tips {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html[data-ws-theme="wise-glass"] .ws-layer-loading {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* 抽屉 / 气泡 / Toast / 插槽卡片：Bootstrap 默认吃 --bs-body-bg（玻璃下透明），必须显式给底色 */
+html[data-ws-theme="wise-glass"] .offcanvas,
+html[data-ws-theme="wise-glass"] .popover,
+html[data-ws-theme="wise-glass"] .toast,
+html[data-ws-theme="wise-glass"] .slot-item {
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-elevated-alpha));
+}
+
+html[data-ws-theme="wise-glass"] .popover {
+    border-color: rgba(255, 255, 255, var(--ws-material-border-alpha));
+    box-shadow: var(--ws-material-highlight), var(--ws-material-shadow) !important;
+}
+
+/* 圆角只给「面板类」容器；顶栏与侧栏保持原布局圆角 */
+html[data-ws-theme="wise-glass"] .card,
+html[data-ws-theme="wise-glass"] .accordion-item,
+html[data-ws-theme="wise-glass"] .dropdown-menu,
+html[data-ws-theme="wise-glass"] .modal-content,
+html[data-ws-theme="wise-glass"] .offcanvas,
+html[data-ws-theme="wise-glass"] .popover,
+html[data-ws-theme="wise-glass"] .ws-layer:not(.ws-layer-loading):not(.ws-layer-tips) {
+    border-radius: var(--ws-material-radius);
+}
+
+/* ============================================================
+   6. 卡片 / 面板：半透明 + 高光边 + 阴影，不建合成层
+   ============================================================ */
+html[data-ws-theme="wise-glass"] .card,
+html[data-ws-theme="wise-glass"] .accordion-item {
+    border: 1px solid rgba(255, 255, 255, var(--ws-material-border-alpha));
+    box-shadow: var(--ws-material-highlight), var(--ws-material-shadow) !important;
+}
+
+html[data-ws-theme="wise-glass"] .accordion-item {
+    background-color: rgba(var(--ws-material-tint), var(--ws-material-surface-alpha));
+}
+
+/* 卡片内的表格头/分页条保持透明，避免在玻璃上再叠实色块 */
+html[data-ws-theme="wise-glass"] .card .table,
+html[data-ws-theme="wise-glass"] .card .fixed-table-header,
+html[data-ws-theme="wise-glass"] .card .fixed-table-toolbar,
+html[data-ws-theme="wise-glass"] .card .fixed-table-pagination {
+    background-color: transparent;
+}
+
+/* ============================================================
+   7. 控件：边界色用独立 edge 令牌，聚焦时提高不透明度
+   ------------------------------------------------------------
+   文字可读性依赖「最亮光斑正好滚到控件下面」的极端情况，
+   所以控件底比卡片更实，且边界要保证 3:1。
+   ============================================================ */
+html[data-ws-theme="wise-glass"] .form-control,
+html[data-ws-theme="wise-glass"] .form-select,
+html[data-ws-theme="wise-glass"] .ws-select-trigger,
+html[data-ws-theme="wise-glass"] .form-check-input:not(:checked) {
+    border-color: var(--ws-material-edge);
+}
+
+html[data-ws-theme="wise-glass"] .form-control:focus,
+html[data-ws-theme="wise-glass"] .form-select:focus {
+    --ws-control-bg: rgba(var(--ws-material-tint), 0.78);
+    border-color: var(--ws-material-ink);
+}
+
+/* ============================================================
+   8. 回退与降级
+   ------------------------------------------------------------
+   任一条生效都只做两件事：去掉 blur（省 GPU）、提高面不透明度（保可读性）。
+   场景与半透明保留，不会突然变成实色。
+   ============================================================ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-ws-theme="wise-glass"][data-bs-theme="dark"],
+    html[data-ws-theme="wise-glass"][data-bs-theme="light"] {
+        --ws-material-filter: none;
+        --ws-material-surface-alpha: 0.94;
+        --ws-material-elevated-alpha: 0.97;
+        --ws-material-control-alpha: 0.9;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    html[data-ws-theme="wise-glass"][data-bs-theme="dark"],
+    html[data-ws-theme="wise-glass"][data-bs-theme="light"] {
+        --ws-material-filter: none;
+        --ws-material-surface-alpha: 0.93;
+        --ws-material-elevated-alpha: 0.97;
+        --ws-material-control-alpha: 0.9;
+    }
+}
+
+@media (prefers-contrast: more) {
+    html[data-ws-theme="wise-glass"][data-bs-theme="dark"],
+    html[data-ws-theme="wise-glass"][data-bs-theme="light"] {
+        --ws-material-filter: none;
+        --ws-material-surface-alpha: 0.96;
+        --ws-material-elevated-alpha: 0.98;
+        --ws-material-control-alpha: 0.96;
+        --ws-material-border-alpha: 0.9;
+    }
+}
+
+/* 低端设备由 wise-theme.js 自动打上（deviceMemory / hardwareConcurrency 判定） */
+html[data-ws-theme="wise-glass"][data-ws-perf="lite"] {
+    --ws-material-filter: none;
+    --ws-material-surface-alpha: 0.9;
+    --ws-material-elevated-alpha: 0.97;
+    --ws-material-control-alpha: 0.9;
+}
+
+/* 打印：场景与半透明在纸上只会变成灰块 */
+@media print {
+    html[data-ws-theme="wise-glass"] {
+        background-color: #fff;
+    }
+
+    html[data-ws-theme="wise-glass"] body::before {
+        display: none;
+    }
+}

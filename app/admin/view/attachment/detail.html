@@ -1,0 +1,125 @@
+{extend name="public/base" /}
+
+{block name="title"}附件详情{/block}
+
+{block name="css"}
+<style>
+.preview-container {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius);
+    overflow: hidden;
+}
+.preview-container img {
+    max-width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+}
+.preview-container video {
+    max-width: 100%;
+    max-height: 500px;
+}
+.preview-container iframe {
+    width: 100%;
+    height: 600px;
+    border: none;
+}
+.version-badge-current {
+    font-size: 0.7rem;
+}
+.log-action {
+    display: inline-block;
+    min-width: 64px;
+}
+</style>
+{/block}
+
+{block name="content"}
+<div class="container-fluid" id="attachmentDetail" data-id="{$attachment->id}">
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="/admin/attachment/index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>返回附件管理</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 文件信息卡片 -->
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-info-circle me-1"></i>文件信息</div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {if $attachment->isImage()}
+                        <img src="{$attachment->url}" class="img-fluid rounded" style="max-height:200px;" alt="">
+                        {else /}
+                        <i class="{$attachment->getIconClass()} display-1 text-muted"></i>
+                        {/if}
+                    </div>
+                    <table class="table table-sm">
+                        <tr><td class="text-muted">文件名</td><td id="infoName">{:basename($attachment->object_name)}</td></tr>
+                        <tr><td class="text-muted">大小</td><td id="infoSize">{$attachment->getHumanSize()}</td></tr>
+                        <tr><td class="text-muted">类型</td><td id="infoMime">{$attachment->mime_type}</td></tr>
+                        <tr><td class="text-muted">存储</td><td id="infoStorage">{$attachment->storage}</td></tr>
+                        {if $attachment->isImage()}
+                        <tr><td class="text-muted">尺寸</td><td id="infoDims">{$attachment->image_width} × {$attachment->image_height}</td></tr>
+                        {/if}
+                        <tr><td class="text-muted">上传时间</td><td id="infoTime">{$attachment->create_time}</td></tr>
+                        <tr><td class="text-muted">路径</td><td id="infoPath" class="text-truncate" style="max-width:180px;">{$attachment->object_name}</td></tr>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group w-100">
+                        <a href="/admin/attachment/download?id={$attachment->id}" class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i>下载</a>
+                        <button type="button" class="btn btn-outline-info btn-sm" id="detailPreviewBtn"><i class="bi bi-eye me-1"></i>预览</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" id="detailDeleteBtn"><i class="bi bi-trash me-1"></i>删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧标签页 -->
+        <div class="col-md-8">
+            <ul class="nav nav-tabs mb-3" id="detailTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="versions-tab" data-bs-toggle="tab" data-bs-target="#versionsPane" type="button"><i class="bi bi-clock-history me-1"></i>版本历史</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logsPane" type="button"><i class="bi bi-journal-text me-1"></i>操作日志</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- 版本历史 -->
+                <div class="tab-pane fade show active" id="versionsPane">
+                    <div id="versionsLoading" class="text-center py-5"><div class="spinner-border"></div></div>
+                    <div id="versionsContent" style="display:none;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead><tr><th>版本</th><th>文件名</th><th>大小</th><th>说明</th><th>时间</th><th>操作</th></tr></thead>
+                                <tbody id="versionsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作日志 -->
+                <div class="tab-pane fade" id="logsPane">
+                    <div id="logsLoading" class="text-center py-5"><div class="spinner-border"></div></div>
+                    <div id="logsContent" style="display:none;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead><tr><th>操作</th><th>操作人</th><th>IP</th><th>时间</th><th>详情</th></tr></thead>
+                                <tbody id="logsBody"></tbody>
+                            </table>
+                        </div>
+                        <nav id="logsPagination" class="mt-2"></nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
